@@ -64,10 +64,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
+      # terraform_wrapper MUST stay false.
+      #
+      # setup-terraform's wrapper replaces the `terraform` binary with a script
+      # that does NOT propagate `plan -detailed-exitcode`'s exit code 2
+      # ("changes present"). Under the wrapper a drift check therefore always
+      # observes exit 0 and reports "no drift", whatever the plan actually said.
+      #
+      # Proven on run 51224378971 of ffreis-org/ffreis-platform-dashboard-infra:
+      # the job log printed "Plan: 0 to add, 6 to change, 0 to destroy." and the
+      # workflow still fed its issue-management job HAS_DRIFT: false /
+      # SUMMARY: "No drift detected".
+      #
+      # A silent false negative is worse than a broken gate, because it reads as
+      # success. Do not "tidy" this line away.
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
         with:
           terraform_version: ${{ inputs.terraform-version }}
+          terraform_wrapper: false
 
       - name: Require AWS_ROLE_ARN (when dry-run=false)
         if: ${{ !inputs.dry-run }}

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.2](https://github.com/FelipeFuhr/ffreis-workflows-terraform/compare/v2.3.1...v2.3.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **tf-drift:** disable terraform_wrapper so -detailed-exitcode is propagated ([#98](https://github.com/FelipeFuhr/ffreis-workflows-terraform/issues/98)) ([a4aee76](https://github.com/FelipeFuhr/ffreis-workflows-terraform/commit/a4aee763454e5a8c4d12f014039a4274f680ed10))
+
 ## [2.3.1](https://github.com/FelipeFuhr/ffreis-workflows-terraform/compare/v2.3.0...v2.3.1) (2026-11-27)
 
 

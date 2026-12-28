@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.2](https://github.com/FelipeFuhr/ffreis-workflows-terraform/compare/v2.3.1...v2.3.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ci:** keep Trivy's DB cache out of the shared runner workspace ([#100](https://github.com/FelipeFuhr/ffreis-workflows-terraform/issues/100)) ([2a0b82d](https://github.com/FelipeFuhr/ffreis-workflows-terraform/commit/2a0b82d5bbd13736c946e798e1246d5e239dce44))
+* **tf-drift:** disable terraform_wrapper so -detailed-exitcode is propagated ([#98](https://github.com/FelipeFuhr/ffreis-workflows-terraform/issues/98)) ([a4aee76](https://github.com/FelipeFuhr/ffreis-workflows-terraform/commit/a4aee763454e5a8c4d12f014039a4274f680ed10))
+
 ## [2.3.1](https://github.com/FelipeFuhr/ffreis-workflows-terraform/compare/v2.3.0...v2.3.1) (2026-11-27)
 
 

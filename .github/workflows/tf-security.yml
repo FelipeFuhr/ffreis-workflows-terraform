@@ -61,6 +61,20 @@ jobs:
 
       - name: Run Trivy (table)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        env:
+          # trivy-action defaults its DB cache to $GITHUB_WORKSPACE/.cache/trivy
+          # (distinct from the `cache:` input below, which only covers the
+          # trivy BINARY/setup-trivy install path -- see AGENTS.md § "Trivy
+          # install token"). On the self-hosted fleet that DB path lives inside
+          # the runner pod's `work` EmptyDir -- shared across every job the pod
+          # ever runs and never pruned between them -- so it accumulates until
+          # the pod's sizeLimit is crossed and kubelet evicts it mid-job,
+          # killing whatever unrelated job it was running and requeueing it
+          # (see the fix and measurements in
+          # FelipeFuhr/ffreis-workflows-general's general-scan-trivy-fs.yml).
+          # Shared with the "Run Trivy (Terraform config scan)" step below so
+          # the DB fetched here is reused there instead of downloading twice.
+          TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
         with:
           scan-type: config
           scan-ref: ${{ inputs.scan-ref }}
@@ -122,6 +136,10 @@ jobs:
 
       - name: Run Trivy (Terraform config scan)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        env:
+          # Same reasoning as "Run Trivy (table)" above. Reuses that step's DB
+          # fetch instead of downloading twice.
+          TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
         with:
           scan-type: config
           scan-ref: ${{ inputs.scan-ref }}
@@ -156,3 +174,14 @@ jobs:
         with:
           sarif_file: trivy.sarif
           category: trivy-config
+
+      - name: Free the Trivy DB cache
+        # Belt-and-braces alongside TRIVY_CACHE_DIR on both Trivy steps above:
+        # RUNNER_TEMP is only emptied when the NEXT job starts, so without this
+        # the DB still occupies the shared `work` EmptyDir in the gap between
+        # jobs -- precisely when a concurrent job on the same pod trips the
+        # sizeLimit and gets the pod evicted. `always()` because a failed or
+        # cancelled scan leaves exactly the same bytes behind.
+        if: always()
+        shell: bash
+        run: rm -rf "${RUNNER_TEMP}/trivy-cache"
